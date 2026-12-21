@@ -1,0 +1,35 @@
+x-runtime: &runtime
+  image: ishonch:local
+  build: .
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - records:/app/data
+
+services:
+  api:
+    <<: *runtime
+    ports:
+      - "127.0.0.1:8000:8000"
+  bot:
+    <<: *runtime
+    profiles: ["telegram"]
+    command: ["python", "-m", "backend.bot"]
+  https:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  records:
+  certificates:
+  caddy_config:

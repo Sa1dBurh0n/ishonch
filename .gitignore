@@ -1,0 +1,17 @@
+.tools/
+.venv/
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+test-results/
+*.sqlite*
+playwright-report/
+*.log
+
+.ruff_cache/
+ISHONCH-MVP.zip
+

@@ -1,0 +1,11 @@
+{
+  "name": "ishonch-ocr",
+  "private": true,
+  "dependencies": {
+    "tesseract.js": "^6.0.1",
+    "@tesseract.js-data/rus": "^1",
+    "@tesseract.js-data/eng": "^1",
+    "@tesseract.js-data/uzb": "^1",
+    "@tesseract.js-data/uzb_cyrl": "^1"
+  }
+}
