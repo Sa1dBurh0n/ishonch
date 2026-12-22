@@ -78,10 +78,21 @@ def test_telegram_dispatch(tmp_path, monkeypatch):
                 if button.callback_data:
                     assert (await click(button.callback_data)).text
                 else:
-                    assert button.web_app.url == cfg.app_url
+                    assert button.web_app.url == cfg.app_url + "/"
         assert len(storage.history(digest("tg:77"))) == 1
         await click("clear")
         await click("erase")
         assert not storage.history(digest("tg:77"))
 
     asyncio.run(exercise())
+
+
+def test_menu_survives_restart(monkeypatch):
+    monkeypatch.setattr(cfg, "app_url", "https://ishonch.example")
+    client = AsyncMock()
+    asyncio.run(bot.configure(client))
+    menu = client.set_chat_menu_button.await_args.kwargs["menu_button"]
+    assert menu.web_app.url == "https://ishonch.example/"
+    client.get_chat_menu_button.return_value = menu
+    asyncio.run(bot.configure(client))
+    client.set_chat_menu_button.assert_awaited_once()

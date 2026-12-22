@@ -50,10 +50,14 @@ def cb(title, data):
     return Button(text=title, callback_data=data)
 
 
+def mini_app():
+    return WebAppInfo(url=cfg.app_url.rstrip("/") + "/")
+
+
 def app_row(lang_index):
     if not cfg.app_url.startswith("https://"):
         return []
-    return [Button(text=commands["app"][lang_index], web_app=WebAppInfo(url=cfg.app_url))]
+    return [Button(text=commands["app"][lang_index], web_app=mini_app())]
 
 
 async def privacy(message, p, lang_index, t):
@@ -280,9 +284,11 @@ async def configure(bot):
             language_code=lang,
         )
     if cfg.app_url.startswith("https://"):
-        await bot.set_chat_menu_button(
-            menu_button=MenuButtonWebApp(text="ISHONCH", web_app=WebAppInfo(url=cfg.app_url))
-        )
+        current = await bot.get_chat_menu_button()
+        if not isinstance(current, MenuButtonWebApp) or current.web_app.url != mini_app().url:
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(text="Открыть ISHONCH", web_app=mini_app())
+            )
 
 
 async def run():
